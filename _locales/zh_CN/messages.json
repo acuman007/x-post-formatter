@@ -1,0 +1,14 @@
+{
+  "extName": {
+    "message": "短推排版",
+    "description": "Extension name"
+  },
+  "extShortName": {
+    "message": "短推排版",
+    "description": "Short extension name"
+  },
+  "extDescription": {
+    "message": "清理 AI 生成的 Markdown 和拥挤排版，一键变成适合 X 短推的干净文本。",
+    "description": "Extension description"
+  }
+}

@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="zh-Hans-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>短推排版</title>
+    <link rel="icon" href="icons/icon48.png" />
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">✨</span>
+        <div>
+          <h1>短推排版</h1>
+          <p>清理 Markdown，给文字留出呼吸感</p>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section class="panel">
+        <div class="panel-head">
+          <label for="input">原文</label>
+          <div class="head-actions">
+            <button type="button" id="fill-demo" class="ghost-btn">填入示例测试</button>
+            <button type="button" id="clear-input" class="ghost-btn">清空</button>
+          </div>
+        </div>
+        <textarea
+          id="input"
+          rows="7"
+          placeholder="粘贴 ChatGPT / Claude / Grok 生成的文字…"
+          spellcheck="false"
+        ></textarea>
+      </section>
+
+      <section class="panel compact">
+        <div class="account-switch" role="tablist" aria-label="账号类型">
+          <button type="button" class="account-pill is-active" data-account="premium">Premium（25,000 字）</button>
+          <button type="button" class="account-pill" data-account="standard">普通账号（280 字）</button>
+        </div>
+
+        <div class="preset-row" role="tablist" aria-label="排版风格">
+          <button type="button" class="preset-pill is-active" data-preset="breath">清爽呼吸风</button>
+          <button type="button" class="preset-pill" data-preset="compact">紧凑干货风</button>
+          <button type="button" class="preset-pill" data-preset="minimal">极简纯文本</button>
+        </div>
+
+        <div class="option-grid">
+          <label class="field">
+            <span>列表符号</span>
+            <select id="bullet-style">
+              <option value="dot">• 圆点</option>
+              <option value="triangle">▸ 三角</option>
+              <option value="dash">— 破折号</option>
+              <option value="keep">保留原样</option>
+            </select>
+          </label>
+
+          <label class="field">
+            <span>链接格式</span>
+            <select id="link-style">
+              <option value="titleUrl">标题 链接</option>
+              <option value="title">仅保留标题</option>
+            </select>
+          </label>
+        </div>
+
+        <label class="toggle">
+          <input type="checkbox" id="cjk-spacing" checked />
+          <span>中英文 / 数字间自动加空格</span>
+        </label>
+        <label class="toggle">
+          <input type="checkbox" id="auto-paste" />
+          <span>粘贴到 X 发帖框时自动排版</span>
+        </label>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <div class="preview-tabs" role="tablist">
+            <button type="button" class="preview-tab is-active" data-view="preview">预览</button>
+            <button type="button" class="preview-tab" data-view="thread" id="thread-tab" hidden>
+              拆成多条短推
+            </button>
+          </div>
+          <div id="count-badge" class="count-badge is-ok">首屏完整展示 · 0 / 280（上限 25,000）</div>
+        </div>
+
+        <div id="preview-view">
+          <pre id="preview" class="preview-box" aria-live="polite">排版结果会显示在这里</pre>
+        </div>
+
+        <div id="thread-view" hidden>
+          <div id="thread-list" class="thread-list"></div>
+        </div>
+
+        <div class="footer-actions">
+          <button type="button" id="copy-btn" class="primary-btn">一键复制</button>
+        </div>
+      </section>
+    </main>
+
+    <script src="formatter.js"></script>
+    <script src="popup.js"></script>
+  </body>
+</html>
