@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="zh-Hans-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <title>X composer fixture</title>
+    <style>
+      #editor {
+        white-space: pre-wrap;
+        min-height: 80px;
+        border: 1px solid #ccc;
+        padding: 8px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="composer-root">
+      <div
+        id="editor"
+        data-testid="tweetTextarea_0"
+        contenteditable="true"
+      ></div>
+      <div data-testid="toolBar" id="toolbar">
+        <button type="button">media</button>
+      </div>
+    </div>
+    <script>
+      window.__pasteCount = 0;
+      window.__settings = {
+        settingsVersion: 2,
+        pageEnabled: true,
+        autoPaste: false,
+        preset: 'gentle',
+        cjkSpacing: false,
+      };
+      window.__storageListeners = [];
+
+      window.chrome = {
+        storage: {
+          local: {
+            get: function (defaults, cb) {
+              cb({ xpfSettings: window.__settings });
+            },
+            set: function (obj) {
+              const previous = window.__settings;
+              window.__settings = obj.xpfSettings;
+              window.__storageListeners.forEach(function (listener) {
+                listener({ xpfSettings: { oldValue: previous, newValue: window.__settings } }, 'local');
+              });
+            },
+          },
+          onChanged: {
+            addListener: function (listener) {
+              window.__storageListeners.push(listener);
+            },
+          },
+        },
+      };
+
+      window.__xpfSetSettings = function (next) {
+        window.chrome.storage.local.set({ xpfSettings: next });
+      };
+
+      const editor = document.getElementById('editor');
+      editor.addEventListener('paste', function (event) {
+        window.__pasteCount += 1;
+        if (event.defaultPrevented) return;
+        const text = event.clipboardData ? event.clipboardData.getData('text/plain') : '';
+        if (!text) return;
+        event.preventDefault();
+        const current = (editor.innerText || '').replace(/\n$/, '');
+        editor.textContent = current ? current + text : text;
+      });
+    </script>
+    <script src="/formatter.js"></script>
+    <script src="/composer.js"></script>
+    <script src="/content.js"></script>
+  </body>
+</html>
