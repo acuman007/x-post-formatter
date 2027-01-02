@@ -12,12 +12,19 @@
   'use strict';
 
   const DEFAULT_OPTIONS = {
-    preset: 'breath',
+    preset: 'gentle',
     bulletStyle: 'dot',
-    cjkSpacing: true,
+    cjkSpacing: false,
     autoPaste: false,
+    pageEnabled: true,
     linkStyle: 'titleUrl',
     accountMode: 'premium',
+  };
+
+  const PRESETS = {
+    gentle: true,
+    breath: true,
+    compact: true,
   };
 
   const LIMITS = {
@@ -62,7 +69,30 @@
   function mergeOptions(options) {
     const merged = Object.assign({}, DEFAULT_OPTIONS, options || {});
     merged.accountMode = merged.accountMode === 'standard' ? 'standard' : 'premium';
+    if (merged.preset === 'minimal') merged.preset = 'gentle';
+    if (!PRESETS[merged.preset]) merged.preset = 'gentle';
+    merged.autoPaste = merged.autoPaste === true;
+    merged.pageEnabled = merged.pageEnabled !== false;
+    merged.cjkSpacing = merged.cjkSpacing === true;
+    if (!BULLETS.hasOwnProperty(merged.bulletStyle)) merged.bulletStyle = 'dot';
+    merged.linkStyle = merged.linkStyle === 'title' ? 'title' : 'titleUrl';
+    merged.settingsVersion = 2;
     return merged;
+  }
+
+  function migrateSettings(options) {
+    const incoming = options || {};
+    if (incoming.settingsVersion >= 2) return mergeOptions(incoming);
+    return mergeOptions({
+      bulletStyle: incoming.bulletStyle,
+      linkStyle: incoming.linkStyle,
+      accountMode: incoming.accountMode,
+      pageEnabled: incoming.pageEnabled,
+      preset: incoming.preset === 'compact' ? 'compact' : 'gentle',
+      cjkSpacing: false,
+      autoPaste: incoming.autoPaste === true,
+      settingsVersion: 2,
+    });
   }
 
   function formatCount(n) {
@@ -207,7 +237,7 @@
   }
 
   function pushBreathingBreak(out, preset) {
-    if (preset === 'minimal') return;
+    if (preset === 'minimal' || preset === 'gentle') return;
     if (!out.length) return;
     if (out[out.length - 1] !== '') out.push('');
   }
@@ -232,7 +262,7 @@
       if (heading !== null) {
         pushBreathingBreak(out, preset);
         out.push(heading);
-        if (preset !== 'minimal') out.push('');
+        if (preset !== 'minimal' && preset !== 'gentle') out.push('');
         prevKind = 'heading';
         continue;
       }
@@ -530,6 +560,13 @@
     return s.replace(/^\s+|\s+$/g, '');
   }
 
+  function formatGentle(text) {
+    const lines = String(text || '').split('\n').map(function (line) {
+      return collapseInlineSpaces(line).replace(/[ \t]+$/g, '');
+    });
+    return lines.join('\n').replace(/\n{3,}/g, '\n\n').replace(/^\n+|\n+$/g, '');
+  }
+
   function cleanMarkdown(text, options) {
     const opts = mergeOptions(options);
     const store = createStore('U');
@@ -557,10 +594,10 @@
     }
     if (opts.preset === 'compact') {
       s = formatCompact(s);
-    } else if (opts.preset === 'minimal') {
-      s = formatMinimal(s);
-    } else {
+    } else if (opts.preset === 'breath') {
       s = formatBreath(s);
+    } else {
+      s = formatGentle(s);
     }
     if (opts.cjkSpacing) {
       s = addCjkSpacing(s);
@@ -849,7 +886,9 @@
   return {
     DEFAULT_OPTIONS: DEFAULT_OPTIONS,
     DEMO_TEXT: DEMO_TEXT,
+    PRESETS: PRESETS,
     formatText: formatText,
+    formatGentle: formatGentle,
     cleanMarkdown: cleanMarkdown,
     addCjkSpacing: addCjkSpacing,
     LIMITS: LIMITS,
@@ -860,5 +899,6 @@
     buildPreviewParts: buildPreviewParts,
     splitThread: splitThread,
     mergeOptions: mergeOptions,
+    migrateSettings: migrateSettings,
   };
 });

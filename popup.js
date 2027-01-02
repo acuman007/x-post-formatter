@@ -14,6 +14,7 @@
     linkStyle: document.getElementById('link-style'),
     cjkSpacing: document.getElementById('cjk-spacing'),
     autoPaste: document.getElementById('auto-paste'),
+    pageEnabled: document.getElementById('page-enabled'),
     preview: document.getElementById('preview'),
     countBadge: document.getElementById('count-badge'),
     copyBtn: document.getElementById('copy-btn'),
@@ -40,7 +41,9 @@
         return;
       }
       chrome.storage.local.get({ [STORAGE_KEY]: fmt.DEFAULT_OPTIONS }, function (data) {
-        resolve(fmt.mergeOptions(data[STORAGE_KEY]));
+        const migrated = fmt.migrateSettings(data[STORAGE_KEY]);
+        chrome.storage.local.set({ [STORAGE_KEY]: migrated });
+        resolve(migrated);
       });
     });
   }
@@ -50,6 +53,11 @@
     chrome.storage.local.set({ [STORAGE_KEY]: settings });
   }
 
+  function persistFromForm() {
+    readForm();
+    saveSettings();
+  }
+
   function readForm() {
     settings = fmt.mergeOptions({
       preset: settings.preset,
@@ -57,6 +65,7 @@
       bulletStyle: els.bulletStyle.value,
       cjkSpacing: els.cjkSpacing.checked,
       autoPaste: els.autoPaste.checked,
+      pageEnabled: els.pageEnabled.checked,
       linkStyle: els.linkStyle.value,
     });
   }
@@ -72,6 +81,7 @@
     els.linkStyle.value = settings.linkStyle;
     els.cjkSpacing.checked = !!settings.cjkSpacing;
     els.autoPaste.checked = !!settings.autoPaste;
+    els.pageEnabled.checked = settings.pageEnabled !== false;
   }
 
   function setView(view) {
@@ -214,7 +224,7 @@
       btn.addEventListener('click', function () {
         settings.accountMode = btn.dataset.account;
         applySettingsToForm();
-        saveSettings();
+        persistFromForm();
         render();
       });
     });
@@ -222,25 +232,29 @@
       btn.addEventListener('click', function () {
         settings.preset = btn.dataset.preset;
         applySettingsToForm();
-        saveSettings();
+        persistFromForm();
         render();
       });
     });
     ['change', 'input'].forEach(function (evt) {
       els.bulletStyle.addEventListener(evt, function () {
-        saveSettings();
+        persistFromForm();
         render();
       });
       els.linkStyle.addEventListener(evt, function () {
-        saveSettings();
+        persistFromForm();
         render();
       });
       els.cjkSpacing.addEventListener(evt, function () {
-        saveSettings();
+        persistFromForm();
         render();
       });
       els.autoPaste.addEventListener(evt, function () {
-        saveSettings();
+        persistFromForm();
+        render();
+      });
+      els.pageEnabled.addEventListener(evt, function () {
+        persistFromForm();
         render();
       });
     });

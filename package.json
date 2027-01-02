@@ -1,0 +1,9 @@
+{
+  "name": "x-post-formatter",
+  "private": true,
+  "version": "1.0.1",
+  "description": "Chrome extension that cleans AI Markdown for X posts",
+  "scripts": {
+    "test": "node --test tests/formatter.test.js tests/composer.test.js tests/chrome-composer.test.js"
+  }
+}

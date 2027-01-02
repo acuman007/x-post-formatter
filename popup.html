@@ -19,6 +19,16 @@
     </header>
 
     <main>
+      <section class="panel master-panel">
+        <label class="master-switch" for="page-enabled">
+          <span class="master-copy">
+            <strong>在 X 页面启用插件</strong>
+            <small>关闭后立即移除「排版 / 还原」按钮，并停止拦截粘贴</small>
+          </span>
+          <input type="checkbox" id="page-enabled" checked />
+        </label>
+      </section>
+
       <section class="panel">
         <div class="panel-head">
           <label for="input">原文</label>
@@ -42,9 +52,9 @@
         </div>
 
         <div class="preset-row" role="tablist" aria-label="排版风格">
-          <button type="button" class="preset-pill is-active" data-preset="breath">清爽呼吸风</button>
+          <button type="button" class="preset-pill is-active" data-preset="gentle">温和清理（推荐）</button>
+          <button type="button" class="preset-pill" data-preset="breath">清爽呼吸风（自动分段）</button>
           <button type="button" class="preset-pill" data-preset="compact">紧凑干货风</button>
-          <button type="button" class="preset-pill" data-preset="minimal">极简纯文本</button>
         </div>
 
         <div class="option-grid">
@@ -68,7 +78,7 @@
         </div>
 
         <label class="toggle">
-          <input type="checkbox" id="cjk-spacing" checked />
+          <input type="checkbox" id="cjk-spacing" />
           <span>中英文 / 数字间自动加空格</span>
         </label>
         <label class="toggle">
